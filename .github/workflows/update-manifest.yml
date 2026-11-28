@@ -8,9 +8,8 @@ on:
       - 'www/data/lines/**'
       - 'data/notices.json'
       - 'www/data/notices.json'
-      - 'update-manifest.ps1'
-      - 'scripts/update-manifest.ps1'
       - '.github/workflows/update-manifest.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,17 +22,84 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Regenerar manifest
-        shell: bash
         run: |
-          if [ -f scripts/update-manifest.ps1 ]; then
-            SCRIPT=scripts/update-manifest.ps1
-          else
-            SCRIPT=update-manifest.ps1
-          fi
-          pwsh -NoProfile -File "$SCRIPT"
+          python3 - <<'PY'
+          import os, json, re, hashlib, datetime
+
+          root = 'www' if os.path.isdir('www/data/lines') else '.'
+          data = os.path.join(root, 'data')
+          lines_root = os.path.join(data, 'lines')
+          manifest_path = os.path.join(data, 'manifest.json')
+          notices_path = os.path.join(data, 'notices.json')
+
+          old = {}
+          if os.path.exists(manifest_path):
+              try:
+                  with open(manifest_path, encoding='utf-8') as fh:
+                      old = json.load(fh)
+              except Exception:
+                  old = {}
+          old_routes = {
+              r.get('file'): r
+              for line in old.get('lines', [])
+              for r in line.get('routes', [])
+          }
+
+          lines = []
+          for name in sorted(os.listdir(lines_root)):
+              folder = os.path.join(lines_root, name)
+              if not os.path.isdir(folder):
+                  continue
+              files = sorted(f for f in os.listdir(folder) if f.lower().endswith('.kml'))
+              routes = []
+              for i, filename in enumerate(files, 1):
+                  path = os.path.join(folder, filename)
+                  with open(path, encoding='utf-8', errors='replace') as fh:
+                      text = fh.read()
+                  match = re.search(r'<name>([^<]+)</name>', text)
+                  raw = match.group(1).strip() if match else os.path.splitext(filename)[0]
+                  route_name = re.sub(r'^\d+\s*[A-Za-z]?\s*', '', raw)
+                  route_name = re.sub(r'\s+-\s+', ' → ', route_name)
+                  with open(path, 'rb') as fh:
+                      digest = hashlib.sha256(fh.read()).hexdigest()
+                  previous = old_routes.get(filename, {})
+                  version = int(previous.get('version', 1)) if previous.get('sha256') == digest else 1
+                  suffix = 'ida' if i == 1 else ('vuelta' if i == 2 else 'r%d' % i)
+                  routes.append({
+                      'id': '%s-%s' % (name, suffix),
+                      'name': route_name,
+                      'file': filename,
+                      'version': version,
+                      'sha256': digest,
+                  })
+              lines.append({
+                  'id': name,
+                  'name': 'Línea ' + name,
+                  'folder': 'data/lines/' + name,
+                  'routes': routes,
+              })
+
+          notices_version = 'none'
+          if os.path.exists(notices_path):
+              with open(notices_path, 'rb') as fh:
+                  notices_version = hashlib.sha256(fh.read()).hexdigest()[:12]
+
+          manifest = {
+              'version': 1,
+              'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+              'lines': lines,
+              'notices': {'file': 'data/notices.json', 'version': notices_version},
+          }
+          with open(manifest_path, 'w', encoding='utf-8', newline='') as fh:
+              json.dump(manifest, fh, ensure_ascii=False, indent=2)
+              fh.write('\n')
+
+          print('Raíz detectada:', root)
+          print('Líneas detectadas:', ', '.join(l['id'] for l in lines))
+          print('KML encontrados:', sum(len(l['routes']) for l in lines))
+          PY
 
       - name: Publicar manifest
-        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
