@@ -3,7 +3,7 @@
 
 BusLine te ayuda a seguir tu ruta de autobús por Santiago: muestra el mapa, las
 paradas **en el orden correcto** y te avisa visualmente cuando te acercas a una
-parada o a un punto con aviso (`aa`). Funciona con mapa guardado en el móvil,
+parada o a un punto con aviso. Funciona con mapa guardado en el móvil,
 así que **sigue funcionando sin cobertura** después de la primera carga.
 
 ![Pantalla de BusLine con el mapa y la lista de paradas](captura-app.png)
@@ -22,12 +22,6 @@ Aparecerá como una app más, a pantalla completa. La primera vez necesitas cone
 
 Al abrirla verás la pantalla de acceso. Escribe el **nombre que te dio el
 administrador** y tu **contraseña**, y toca **Entrar**.
-
-- Si te equivocas 3 veces seguidas, el usuario se bloquea (`active: 0` en
-  `users.json`). Pide al administrador que te desbloquee (`active: 1` y
-  `failed: 0`); él es el único que puede hacerlo.
-- Tu nombre no aparece en texto plano en los archivos de la web: se guarda como
-  un código (hash). Aun así, no compartas tu contraseña.
 
 Para cambiar tu contraseña: toca tu nombre arriba a la derecha → **Mi perfil** →
 escribe la contraseña actual y la nueva (mínimo 8 caracteres).
@@ -51,9 +45,9 @@ tapar el mapa. Toca **Ver todas** si quieres consultar el resto.
 
 1. Toca **Iniciar seguimiento** y permite el uso de la ubicación.
 2. La app muestra **SIGUIENTE PARADA** con el nombre y la distancia.
-3. Al acercarte a menos de **150 m**, aparece una **foto de ayuda** para reconocer
+3. Al acercarte a menos de **150 m**, si existe, aparecerá una **foto de ayuda** para reconocer
    el lugar. Se cierra sola o con la `×`.
-4. En los puntos de aviso verás **AVISO: descripción** con su foto debajo.
+4. Donde existan puntos de aviso verás **AVISO: descripción** con su foto debajo.
 5. La siguiente parada **no aparece hasta que superas la anterior**. Si ya pasaste
    una parada y la guía no avanza, toca **Ya pasada →**.
 6. Toca **Ver ruta** para encuadrar el recorrido completo en el mapa.
