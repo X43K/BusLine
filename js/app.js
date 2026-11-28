@@ -2,6 +2,7 @@
 
 const DEFAULT_CONFIG = {
   remoteBase: '',
+  authBase: '',
   photoRadiusMeters: 150,
   arrivalRadiusMeters: 40,
   photoExtensions: ['webp'],
@@ -510,16 +511,14 @@ function bindEvents() {
   $('themeBtn').addEventListener('click', () => applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'));
   $('photoClose').addEventListener('click', hidePhoto);
   document.querySelectorAll('.tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
-      $('stopsTab').hidden = tab.dataset.tab !== 'stops';
-      $('noticesTab').hidden = tab.dataset.tab !== 'notices';
-    });
+    tab.addEventListener('click', () => selectTab(tab.dataset.tab));
   });
+  bindAuthEvents();
 }
 
 async function init() {
   state.config = await loadConfig();
+  await Auth.init(state.config, applyAuthUI);
   applyTheme(localStorage.getItem('busline-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

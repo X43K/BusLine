@@ -1,5 +1,6 @@
 {
   "remoteBase": "",
+  "authBase": "",
   "photoRadiusMeters": 150,
   "arrivalRadiusMeters": 40,
   "photoExtensions": ["webp"],

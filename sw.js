@@ -1,9 +1,9 @@
 /* Service worker: instala la app y los tiles para uso sin conexión. */
 
-const SHELL_CACHE = 'busline-shell-v7';
+const SHELL_CACHE = 'busline-shell-v8';
 const SHELL_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'config.json',
-  'css/style.css', 'js/kml.js', 'js/store.js', 'js/app.js',
+  'css/style.css', 'js/kml.js', 'js/store.js', 'js/auth.js', 'js/auth-ui.js', 'js/app.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'vendor/capacitor/capacitor.js', 'vendor/capacitor/geolocation.js',
   'vendor/leaflet/images/layers.png', 'vendor/leaflet/images/layers-2x.png',
