@@ -6,6 +6,23 @@ function formatAuthDate(value) {
   return Number.isNaN(date.getTime()) ? 'desconocida' : date.toLocaleString();
 }
 
+async function copyUsersJson() {
+  const text = Auth.usersJson();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('users.json copiado. Pégalo en GitHub.');
+    return;
+  } catch { /* algunos navegadores solo permiten copiar con el método antiguo */ }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.style.cssText = 'position:fixed;left:-9999px;top:0;';
+  document.body.appendChild(area);
+  area.select();
+  const copied = document.execCommand('copy');
+  area.remove();
+  toast(copied ? 'users.json copiado. Pégalo en GitHub.' : 'No se pudo copiar: usa Descargar users.json');
+}
+
 function showModal(id) {
   const el = document.getElementById(id);
   if (el) el.hidden = false;
@@ -17,15 +34,16 @@ function hideModal(id) {
 }
 
 function selectTab(name) {
+  if (name === 'admin' && !Auth.isAdmin()) name = 'stops';
   document.querySelectorAll('.tab').forEach((tab) => {
     tab.classList.toggle('active', tab.dataset.tab === name);
   });
   const stops = document.getElementById('stopsTab');
   const notices = document.getElementById('noticesTab');
-  const admin = document.getElementById('adminTab');
+  const adminPanel = document.getElementById('adminPanel');
   if (stops) stops.hidden = name !== 'stops';
   if (notices) notices.hidden = name !== 'notices';
-  if (admin) admin.hidden = name !== 'admin' || !Auth.isAdmin();
+  if (adminPanel) adminPanel.hidden = name !== 'admin' || !Auth.isAdmin();
   if (name === 'admin' && Auth.isAdmin()) renderAdmin().catch(() => {});
   if (typeof syncMobileLayout === 'function') syncMobileLayout();
 }
@@ -36,13 +54,30 @@ function applyAuthUI() {
   const userBtn = document.getElementById('userBtn');
   const logoutBtn = document.getElementById('logoutBtn');
   const adminTab = document.getElementById('adminTab');
+  const adminPanel = document.getElementById('adminPanel');
+  const openAdminBtn = document.getElementById('openAdminBtn');
+  const pendingBar = document.getElementById('pendingBar');
+  const pendingText = document.getElementById('pendingText');
+  const pendingAdminActions = document.getElementById('pendingAdminActions');
 
   if (loginScreen) loginScreen.hidden = logged;
   if (userBtn) userBtn.textContent = Auth.profile?.username ? `👤 ${Auth.labelFor(Auth.profile.username)}` : 'Entrar';
   if (logoutBtn) logoutBtn.hidden = !logged;
   if (adminTab) adminTab.hidden = !Auth.isAdmin();
+  if (!Auth.isAdmin() && adminPanel) adminPanel.hidden = true;
+  if (openAdminBtn) openAdminBtn.hidden = !Auth.isAdmin();
+  if (pendingBar) {
+    pendingBar.hidden = !Auth.pending;
+    if (pendingText) {
+      pendingText.textContent = Auth.isAdmin()
+        ? 'Cambios solo en este móvil. Copia o descarga users.json y súbelo a GitHub.'
+        : 'Cambios solo en este móvil. Avisa al administrador para que publique users.json.';
+    }
+    if (pendingAdminActions) pendingAdminActions.hidden = !Auth.isAdmin();
+  }
 
   if (!Auth.isAdmin() && adminTab && adminTab.classList.contains('active')) selectTab('stops');
+  if (typeof syncMobileLayout === 'function') syncMobileLayout();
 
   const username = Auth.profile?.username || null;
   if (username !== progressUser) {
@@ -188,6 +223,8 @@ function bindAuthEvents() {
       if (Auth.loggedIn()) {
         const name = document.getElementById('profileName');
         if (name) name.textContent = `Conectado como ${Auth.profile?.username ? Auth.labelFor(Auth.profile.username) : ''}${Auth.isAdmin() ? ' · administrador' : ''}`;
+        const openAdmin = document.getElementById('openAdminBtn');
+        if (openAdmin) openAdmin.hidden = !Auth.isAdmin();
         showModal('profileScreen');
       } else {
         showModal('loginScreen');
@@ -222,7 +259,7 @@ function bindAuthEvents() {
         await Auth.changePassword(document.getElementById('currentPass').value, next);
         passwordForm.reset();
         hideModal('profileScreen');
-        toast('Contraseña cambiada');
+        toast('Contraseña cambiada. Publica users.json en GitHub');
       } catch (err) {
         error.textContent = err.message;
       } finally {
@@ -262,6 +299,18 @@ function bindAuthEvents() {
     });
   }
 
+  document.querySelectorAll('[data-copy-users]').forEach((button) => {
+    button.addEventListener('click', () => copyUsersJson());
+  });
+
+  const downloadUsersFromBar = document.getElementById('downloadUsersFromBar');
+  if (downloadUsersFromBar) {
+    downloadUsersFromBar.addEventListener('click', () => {
+      Auth.downloadUsers();
+      toast('Sube el archivo descargado a data/users.json en GitHub');
+    });
+  }
+
   const exportPrivateBtn = document.getElementById('exportPrivateBtn');
   if (exportPrivateBtn) {
     exportPrivateBtn.addEventListener('click', () => {
@@ -284,6 +333,14 @@ function bindAuthEvents() {
       } finally {
         importPrivateInput.value = '';
       }
+    });
+  }
+
+  const openAdminBtn = document.getElementById('openAdminBtn');
+  if (openAdminBtn) {
+    openAdminBtn.addEventListener('click', () => {
+      hideModal('profileScreen');
+      selectTab('admin');
     });
   }
 

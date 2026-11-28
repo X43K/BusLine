@@ -35,6 +35,13 @@
 
   <main class="layout">
     <aside class="panel" id="panel">
+      <div id="pendingBar" class="pending-bar" hidden>
+        <span id="pendingText"></span>
+        <span id="pendingAdminActions">
+          <button class="btn btn-small" type="button" data-copy-users>Copiar</button>
+          <button class="btn btn-small" type="button" id="downloadUsersFromBar">Descargar</button>
+        </span>
+      </div>
       <nav class="tabs" aria-label="Secciones">
         <button class="tab active" data-tab="stops" type="button">Paradas</button>
         <button class="tab" data-tab="notices" type="button">Avisos</button>
@@ -52,7 +59,7 @@
         <div class="panel-heading"><strong>Avisos e incidencias</strong></div>
         <div id="noticeList" class="notice-list"></div>
       </section>
-      <section id="adminTab" class="tab-content" hidden>
+      <section id="adminPanel" class="tab-content" hidden>
         <div class="panel-heading"><strong>Usuarios</strong><span id="adminCount" class="pill">0 usuarios</span></div>
         <form id="adminCreateForm" class="auth-form">
           <input id="newUsername" type="text" placeholder="Nombre real (solo lo ves tú)" autocomplete="off" required>
@@ -67,6 +74,7 @@
         <p id="adminHint" class="auth-hint"></p>
         <div class="admin-tools">
           <button id="exportUsersBtn" class="btn" type="button">Descargar users.json</button>
+          <button id="copyUsersBtn" class="btn" type="button" data-copy-users>Copiar users.json</button>
           <button id="exportPrivateBtn" class="btn" type="button">Descargar lista privada</button>
           <label class="btn" for="importPrivateInput">Importar lista privada</label>
           <input id="importPrivateInput" type="file" accept=".json,application/json" hidden>
@@ -132,6 +140,7 @@
         <p id="profileError" class="auth-error" role="alert"></p>
         <button class="btn btn-primary" type="submit">Cambiar contraseña</button>
       </form>
+      <button id="openAdminBtn" class="btn btn-primary" type="button" hidden>Gestionar usuarios</button>
     </div>
   </div>
 

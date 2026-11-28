@@ -1,6 +1,6 @@
 /* Service worker: instala la app y los tiles para uso sin conexión. */
 
-const SHELL_CACHE = 'busline-shell-v14';
+const SHELL_CACHE = 'busline-shell-v16';
 const SHELL_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'config.json',
   'css/style.css', 'js/kml.js', 'js/store.js', 'js/auth.js', 'js/auth-ui.js', 'js/app.js',

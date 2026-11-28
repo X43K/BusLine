@@ -66,6 +66,14 @@ select, .btn {
   background: var(--surface); border-right: 1px solid var(--border);
   display: flex; flex-direction: column; min-height: 0;
 }
+.pending-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 7px 10px; background: #fff3cd; color: #664d03;
+  border-bottom: 1px solid #ffe08a; font-size: 12px; line-height: 1.25;
+}
+.pending-bar[hidden] { display: none; }
+.pending-bar #pendingAdminActions { display: flex; gap: 4px; flex-shrink: 0; }
+.pending-bar .btn-small { font-size: 11px; padding: 3px 6px; }
 .tabs { display: flex; padding: 8px 10px 0; gap: 4px; }
 .tab {
   flex: 1; padding: 8px; border: 0; border-radius: 9px 9px 0 0;
@@ -170,6 +178,7 @@ body.dark .stop-marker { border-color: #0c1120; }
 .login-logo { width: 34px; height: 34px; border-radius: 8px; }
 .auth-hint { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
 .auth-form { display: grid; gap: 9px; margin-top: 12px; }
+#openAdminBtn { width: 100%; margin-top: 12px; }
 .auth-form input, .auth-form select {
   font: inherit; color: var(--text); background: var(--surface-2);
   border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; width: 100%;
@@ -201,6 +210,7 @@ body.dark .auth-error { color: #ff8a80; }
     max-height: 30vh; border: 1px solid var(--border); border-radius: 14px;
     box-shadow: var(--shadow); overflow: hidden;
   }
+  .pending-bar { padding: 5px 8px; font-size: 11px; }
   .tabs { padding: 4px 8px 0; }
   .tab { padding: 5px; font-size: 13px; }
   .tab-content { padding: 6px 10px 8px; }
