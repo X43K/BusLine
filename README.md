@@ -1,5 +1,5 @@
 # BusLine para conductores
-<img src="https://github.com/X43K/BusLine/blob/b50cfc25a99dcae849427c22ef26cb108222ba1e/icons/logo.svg" alt="BusLine" width="25">
+<img src="https://github.com/X43K/BusLine/blob/b50cfc25a99dcae849427c22ef26cb108222ba1e/icons/logo.svg" alt="BusLine" width="55">
 
 BusLine te ayuda a seguir tu ruta de autobús por Santiago: muestra el mapa, las
 paradas **en el orden correcto** y te avisa visualmente cuando te acercas a una
