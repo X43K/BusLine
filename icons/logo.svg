@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BusLine">
+  <rect width="512" height="512" rx="112" fill="#0B5FFF"/>
+  <path d="M84 372h92" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" opacity=".55"/>
+  <path d="M336 140h92" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" opacity=".55"/>
+  <rect x="176" y="148" width="160" height="204" rx="36" fill="#FFFFFF"/>
+  <rect x="196" y="174" width="120" height="76" rx="18" fill="#0B5FFF"/>
+  <rect x="196" y="266" width="120" height="46" rx="12" fill="#DCE7FF"/>
+  <circle cx="212" cy="332" r="10" fill="#FFB703"/>
+  <circle cx="300" cy="332" r="10" fill="#FFB703"/>
+  <path d="M400 108c-19 0-34 15-34 34 0 25 34 60 34 60s34-35 34-60c0-19-15-34-34-34zm0 22a12 12 0 1 1 0 24 12 12 0 0 1 0-24z" fill="#FFB703"/>
+</svg>

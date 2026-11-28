@@ -1,6 +1,6 @@
 /* Service worker: instala la app y los tiles para uso sin conexión. */
 
-const SHELL_CACHE = 'busline-shell-v8';
+const SHELL_CACHE = 'busline-shell-v14';
 const SHELL_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'config.json',
   'css/style.css', 'js/kml.js', 'js/store.js', 'js/auth.js', 'js/auth-ui.js', 'js/app.js',
@@ -9,8 +9,8 @@ const SHELL_FILES = [
   'vendor/leaflet/images/layers.png', 'vendor/leaflet/images/layers-2x.png',
   'vendor/leaflet/images/marker-icon.png', 'vendor/leaflet/images/marker-icon-2x.png',
   'vendor/leaflet/images/marker-shadow.png',
-  'data/manifest.json', 'data/notices.json', 'tiles-list.json',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'data/manifest.json', 'data/notices.json', 'data/users.json', 'tiles-list.json',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/logo.svg',
 ];
 
 self.addEventListener('install', (event) => {

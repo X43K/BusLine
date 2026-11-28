@@ -29,9 +29,60 @@ const state = {
   lastPhotoAt: 0,
   photoObjectUrl: null,
   photoTimer: null,
+  showAllStops: false,
 };
 
 const $ = (id) => document.getElementById(id);
+
+/* Cada usuario retoma su propia línea, sentido y parada en este móvil. */
+const PROGRESS_KEY = 'busline-progress';
+let progressUser = null;
+let pendingGuideIndex = -1;
+
+function readProgress() {
+  try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); } catch { return {}; }
+}
+
+function saveProgressFor(username) {
+  if (!username) return;
+  const all = readProgress();
+  all[username] = { lineId: state.lineId, routeId: state.routeId, guideIndex: state.guideIndex };
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(all)); } catch { /* almacenamiento lleno */ }
+}
+
+function saveMyProgress() {
+  saveProgressFor(Auth.profile?.username);
+}
+
+function restoreMyProgress(force = false) {
+  const username = Auth.profile?.username || null;
+  const changed = force || username !== progressUser;
+  progressUser = username;
+  if (!changed || !username || !state.manifest) return false;
+  const saved = readProgress()[username];
+  if (!saved) return false;
+  if (saved.lineId && (state.manifest.lines || []).some((l) => l.id === saved.lineId)) {
+    state.lineId = saved.lineId;
+  }
+  populateLines();
+  if (saved.routeId && (currentLine()?.routes || []).some((r) => r.id === saved.routeId)) {
+    state.routeId = saved.routeId;
+    populateRoutes();
+  }
+  pendingGuideIndex = Number.isInteger(saved.guideIndex) ? saved.guideIndex : -1;
+  return true;
+}
+
+function applyPendingGuide() {
+  if (pendingGuideIndex < 0) return;
+  const index = pendingGuideIndex;
+  pendingGuideIndex = -1;
+  const stops = state.kml?.stops || [];
+  if (!stops.length) return;
+  state.guideIndex = Math.min(index, stops.length - 1);
+  highlightStop(state.guideIndex);
+  saveMyProgress();
+}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -76,19 +127,30 @@ function initMap() {
   state.routeLayer = L.layerGroup().addTo(state.map);
 }
 
+function refreshLineLabels() {
+  const compact = matchMedia('(max-width: 780px)').matches;
+  document.querySelectorAll('#lineSelect option').forEach((option) => {
+    const full = option.dataset.full || option.textContent;
+    option.dataset.full = full;
+    option.textContent = compact ? full.replace(/^Línea\s+/i, 'L ') : full;
+  });
+}
+
 function populateLines() {
   const lineSelect = $('lineSelect');
   lineSelect.innerHTML = '';
   for (const line of state.manifest.lines || []) {
     const option = document.createElement('option');
     option.value = line.id;
-    option.textContent = line.name || line.id;
+    option.dataset.full = line.name || line.id;
+    option.textContent = option.dataset.full;
     lineSelect.appendChild(option);
   }
   if (!state.lineId && state.manifest.lines?.length) {
     state.lineId = state.manifest.lines[0].id;
   }
   lineSelect.value = state.lineId;
+  refreshLineLabels();
   populateRoutes();
 }
 
@@ -201,10 +263,33 @@ function renderStops() {
     li.appendChild(btn);
     list.appendChild(li);
   });
+  showCompactStops();
+}
+
+/* En móvil solo se muestran la parada actual y la siguiente para no tapar el mapa. */
+function syncMobileLayout() {
+  const panel = $('panel');
+  if (!panel) return;
+  document.documentElement.style.setProperty('--panel-h', `${Math.ceil(panel.getBoundingClientRect().height)}px`);
+}
+
+function showCompactStops() {
+  const list = $('stopList');
+  if (!list) return;
+  const showAll = state.showAllStops || !matchMedia('(max-width: 780px)').matches;
+  const start = Math.max(0, state.guideIndex);
+  list.querySelectorAll('.stop-item').forEach((el, index) => {
+    const row = el.parentElement || el;
+    row.classList.toggle('compact-hidden', !showAll && (index < start || index > start + 1));
+  });
+  const button = $('showAllStopsBtn');
+  if (button) button.textContent = state.showAllStops ? 'Ver próximas' : 'Ver todas';
+  syncMobileLayout();
 }
 
 function highlightStop(index) {
   document.querySelectorAll('.stop-item').forEach((el) => el.classList.toggle('active', Number(el.dataset.index) === index));
+  showCompactStops();
 }
 
 async function renderNotices() {
@@ -234,9 +319,11 @@ async function runUpdate() {
       toast(result.message);
     } else {
       if (result.changed) {
+        pendingGuideIndex = state.guideIndex;
         state.manifest = result.manifest;
         populateLines();
         await loadRoute();
+        applyPendingGuide();
         await renderNotices();
       }
       const parts = [];
@@ -298,6 +385,7 @@ function advanceGuideTarget(pos) {
     const dNext = haversine(pos, [next.lat, next.lon]);
     if (dNext < dCurrent) {
       state.guideIndex++;
+      saveMyProgress();
       continue;
     }
     break;
@@ -490,6 +578,7 @@ function skipGuideStop() {
   const target = stops[state.guideIndex];
   const pos = state.lastPos || [target.lat, target.lon];
   renderGuide(target, haversine(pos, [target.lat, target.lon]), stops.length);
+  saveMyProgress();
 }
 
 function bindEvents() {
@@ -497,18 +586,26 @@ function bindEvents() {
     state.lineId = e.target.value;
     state.routeId = null;
     populateRoutes();
+    saveMyProgress();
     loadRoute();
     renderNotices();
   });
   $('routeSelect').addEventListener('change', (e) => {
     state.routeId = e.target.value;
+    saveMyProgress();
     loadRoute();
   });
+  window.addEventListener('pagehide', saveMyProgress);
   $('updateBtn').addEventListener('click', runUpdate);
   $('gpsBtn').addEventListener('click', toggleGps);
   $('fitBtn').addEventListener('click', fitRoute);
   $('guideSkipBtn').addEventListener('click', skipGuideStop);
   $('themeBtn').addEventListener('click', () => applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'));
+  $('showAllStopsBtn').addEventListener('click', () => {
+    state.showAllStops = !state.showAllStops;
+    showCompactStops();
+  });
+  window.addEventListener('resize', () => { syncMobileLayout(); refreshLineLabels(); });
   $('photoClose').addEventListener('click', hidePhoto);
   document.querySelectorAll('.tab').forEach((tab) => {
     tab.addEventListener('click', () => selectTab(tab.dataset.tab));
@@ -532,7 +629,9 @@ async function init() {
     return;
   }
   populateLines();
+  const restored = restoreMyProgress(true);
   await Promise.all([loadRoute(), renderNotices()]);
+  if (restored) applyPendingGuide();
   if (state.config.checkUpdatesOnStart && navigator.onLine) runUpdate();
 }
 

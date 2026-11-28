@@ -10,7 +10,7 @@
   <meta name="description" content="BusLine: guía de rutas y paradas para conductores de autobús, con datos offline.">
   <title>BusLine</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
@@ -18,14 +18,14 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark">B</span>
+      <img class="brand-logo" src="icons/logo.svg" alt="">
       <span>BusLine</span>
       <span id="status" class="status" role="status">Cargando…</span>
     </div>
     <div class="controls">
       <select id="lineSelect" aria-label="Línea"></select>
       <select id="routeSelect" aria-label="Sentido"></select>
-      <button id="updateBtn" class="btn" type="button" title="Descargar cambios del servidor">Actualizar</button>
+      <button id="updateBtn" class="btn" type="button" title="Descargar cambios del servidor"><span class="btn-label">Actualizar</span><span class="btn-compact" aria-hidden="true">↻</span></button>
       <button id="installBtn" class="btn" type="button" title="Instalar la app en el móvil">Instalar</button>
       <button id="themeBtn" class="btn btn-icon" type="button" title="Cambiar tema">🌙</button>
       <button id="userBtn" class="btn" type="button" title="Mi perfil">Entrar</button>
@@ -44,6 +44,7 @@
         <div class="panel-heading">
           <strong id="routeTitle">Ruta</strong>
           <span id="stopCount" class="pill">0 paradas</span>
+          <button id="showAllStopsBtn" class="btn btn-small" type="button">Ver todas</button>
         </div>
         <ol id="stopList" class="stop-list"></ol>
       </section>
@@ -54,7 +55,7 @@
       <section id="adminTab" class="tab-content" hidden>
         <div class="panel-heading"><strong>Usuarios</strong><span id="adminCount" class="pill">0 usuarios</span></div>
         <form id="adminCreateForm" class="auth-form">
-          <input id="newUsername" type="text" placeholder="Usuario nuevo" autocomplete="off" required>
+          <input id="newUsername" type="text" placeholder="Nombre real (solo lo ves tú)" autocomplete="off" required>
           <input id="newPassword" type="password" placeholder="Contraseña (mín. 8)" autocomplete="new-password" required>
           <select id="newRole" aria-label="Perfil del usuario nuevo">
             <option value="user">Usuario</option>
@@ -62,6 +63,15 @@
           </select>
           <button class="btn btn-primary" type="submit">Añadir usuario</button>
         </form>
+        <p class="auth-hint">El nombre se guarda solo en tu móvil. En GitHub se publica su hash, no el texto.</p>
+        <p id="adminHint" class="auth-hint"></p>
+        <div class="admin-tools">
+          <button id="exportUsersBtn" class="btn" type="button">Descargar users.json</button>
+          <button id="exportPrivateBtn" class="btn" type="button">Descargar lista privada</button>
+          <label class="btn" for="importPrivateInput">Importar lista privada</label>
+          <input id="importPrivateInput" type="file" accept=".json,application/json" hidden>
+          <button id="discardUsersBtn" class="btn" type="button" hidden>Descartar cambios</button>
+        </div>
         <div id="adminUsers" class="admin-list"></div>
       </section>
     </aside>
@@ -98,11 +108,11 @@
 
   <div id="loginScreen" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-brand"><span class="brand-mark">B</span><strong>BusLine</strong></div>
+      <div class="modal-brand"><img class="login-logo" src="icons/logo.svg" alt=""><strong>BusLine</strong></div>
       <h2>Iniciar sesión</h2>
-      <p class="auth-hint">Introduce tu usuario y tu contraseña.</p>
+      <p class="auth-hint">Introduce tu nombre y tu contraseña.</p>
       <form id="loginForm" class="auth-form">
-        <input id="loginUser" type="text" placeholder="Usuario" autocomplete="username" required>
+        <input id="loginUser" type="text" placeholder="Tu nombre" autocomplete="username" required>
         <input id="loginPass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
         <p id="loginError" class="auth-error" role="alert"></p>
         <button class="btn btn-primary" type="submit">Entrar</button>
