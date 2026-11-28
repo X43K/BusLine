@@ -1,0 +1,8 @@
+{
+  "remoteBase": "",
+  "photoRadiusMeters": 150,
+  "arrivalRadiusMeters": 40,
+  "photoExtensions": ["webp"],
+  "checkUpdatesOnStart": true,
+  "mapMaxNativeZoom": 15
+}

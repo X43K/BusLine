@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5fff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BusLine">
+  <meta name="description" content="BusLine: guía de rutas y paradas para conductores de autobús, con datos offline.">
+  <title>BusLine</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">B</span>
+      <span>BusLine</span>
+      <span id="status" class="status" role="status">Cargando…</span>
+    </div>
+    <div class="controls">
+      <select id="lineSelect" aria-label="Línea"></select>
+      <select id="routeSelect" aria-label="Sentido"></select>
+      <button id="updateBtn" class="btn" type="button" title="Descargar cambios del servidor">Actualizar</button>
+      <button id="installBtn" class="btn" type="button" title="Instalar la app en el móvil">Instalar</button>
+      <button id="themeBtn" class="btn btn-icon" type="button" title="Cambiar tema">🌙</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" id="panel">
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab active" data-tab="stops" type="button">Paradas</button>
+        <button class="tab" data-tab="notices" type="button">Avisos</button>
+      </nav>
+      <section id="stopsTab" class="tab-content">
+        <div class="panel-heading">
+          <strong id="routeTitle">Ruta</strong>
+          <span id="stopCount" class="pill">0 paradas</span>
+        </div>
+        <ol id="stopList" class="stop-list"></ol>
+      </section>
+      <section id="noticesTab" class="tab-content" hidden>
+        <div class="panel-heading"><strong>Avisos e incidencias</strong></div>
+        <div id="noticeList" class="notice-list"></div>
+      </section>
+    </aside>
+
+    <section class="map-wrap">
+      <div id="map" aria-label="Mapa de la ruta"></div>
+      <div class="map-actions">
+        <button id="gpsBtn" class="btn btn-primary" type="button">Iniciar seguimiento</button>
+        <button id="fitBtn" class="btn" type="button">Ver ruta</button>
+      </div>
+      <div id="gpsInfo" class="gps-info" hidden>
+        <div class="guide-head">
+          <span id="guideLabel" class="guide-label">SIGUIENTE PARADA</span>
+          <span id="guideProgress" class="pill">0 / 0</span>
+        </div>
+        <div id="guideName" class="guide-name">—</div>
+        <div id="guideDistance" class="guide-distance">—</div>
+        <div class="guide-bar"><div id="guideBarFill"></div></div>
+        <div id="guideHint" class="guide-hint">Esperando posición GPS…</div>
+        <button id="guideSkipBtn" class="btn btn-small" type="button">Ya pasada →</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="photoCard" class="photo-card" hidden>
+    <button id="photoClose" class="photo-close" type="button" aria-label="Cerrar">×</button>
+    <div class="photo-header"><strong id="photoTitle"></strong></div>
+    <img id="photoImg" alt="Foto de ayuda para localizar la parada o aviso">
+    <div class="photo-caption">
+      <span id="photoNum" class="pill"></span>
+      <span id="photoName"></span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/capacitor/capacitor.js"></script>
+  <script src="vendor/capacitor/geolocation.js"></script>
+  <script src="js/kml.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "BusLine - Guía de conductores",
+  "short_name": "BusLine",
+  "description": "Rutas, paradas y avisos para conductores de autobús, disponibles sin conexión.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6fa",
+  "theme_color": "#0b5fff",
+  "lang": "es",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
