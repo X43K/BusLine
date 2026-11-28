@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-28T19:10:28Z",
+  "updated": "2026-11-28T19:14:41Z",
   "lines": [
     {
       "id": "1",
@@ -41,6 +41,20 @@
           "file": "Pol.Tambre-Barciela.kml",
           "version": 1,
           "sha256": "fadacb4b938e299475f4ea61cc59751cf3b17a8984b9580eba1c7c80a40605d2"
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "name": "Línea C1",
+      "folder": "data/lines/C1",
+      "routes": [
+        {
+          "id": "C1-ida",
+          "name": "C1",
+          "file": "C1.kml",
+          "version": 1,
+          "sha256": "fb18435e41865837bcd737d5ce6eec0f48686bc71167fcf5e9435713c4c4b69a"
         }
       ]
     }
