@@ -69,7 +69,7 @@ function initMap() {
   L.tileLayer('tiles/{z}/{x}/{y}.png', {
     maxNativeZoom: state.config.mapMaxNativeZoom,
     maxZoom: 17,
-    attribution: '© OpenStreetMap contributors © CARTO',
+    attribution: 'Tiles © Esri · © OpenStreetMap contributors',
     crossOrigin: true,
   }).addTo(state.map);
   state.routeLayer = L.layerGroup().addTo(state.map);
