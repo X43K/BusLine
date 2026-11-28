@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "updated": "2026-11-28T17:30:25Z",
+  "lines": [
+    {
+      "id": "1A",
+      "name": "Línea 1A",
+      "folder": "data/lines/1A",
+      "routes": [
+        {
+          "id": "1A-ida",
+          "name": "Barciela → Pol.Tambre",
+          "file": "Barciela-Pol.Tambre.kml",
+          "version": 1,
+          "sha256": "c9a922999d1d00dabf2d5b64c97515b4953a01420c9e1e1f6b70f2328470200d"
+        },
+        {
+          "id": "1A-vuelta",
+          "name": "Pol.Tambre → Barciela",
+          "file": "Pol.Tambre-Barciela.kml",
+          "version": 1,
+          "sha256": "fadacb4b938e299475f4ea61cc59751cf3b17a8984b9580eba1c7c80a40605d2"
+        }
+      ]
+    }
+  ],
+  "notices": {
+    "file": "data/notices.json",
+    "version": "8bdfa8fec1c4"
+  }
+}
