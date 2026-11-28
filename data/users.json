@@ -2,10 +2,12 @@
   "version": 1,
   "users": [
     {
-      "username": "admin",
+      "id": "u8c6976e5b5410415",
       "role": "admin",
-      "salt": "-MtgpB1zQf6aCsKxZV2WWA",
-      "hash": "B40u1OZ3-7mxaT_FHLV9OsFWDsz0OmEWSo6ep1-4Ijo"
+      "salt": "i1sYb5Be5rz1rc_JetTm_Q",
+      "hash": "YTSAFDZ7E8iNlMOLMYpZ6FN-0TRbCJBoApqq9VpFHlQ",
+      "active": 1,
+      "failed": 0
     }
   ]
 }
