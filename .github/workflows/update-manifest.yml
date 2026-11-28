@@ -1,0 +1,48 @@
+name: Actualizar manifest de líneas
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'data/lines/**'
+      - 'www/data/lines/**'
+      - 'data/notices.json'
+      - 'www/data/notices.json'
+      - 'update-manifest.ps1'
+      - 'scripts/update-manifest.ps1'
+      - '.github/workflows/update-manifest.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Regenerar manifest
+        shell: bash
+        run: |
+          if [ -f scripts/update-manifest.ps1 ]; then
+            SCRIPT=scripts/update-manifest.ps1
+          else
+            SCRIPT=update-manifest.ps1
+          fi
+          pwsh -NoProfile -File "$SCRIPT"
+
+      - name: Publicar manifest
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in data/manifest.json www/data/manifest.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "El manifest no ha cambiado"
+          else
+            git commit -m "Actualizar manifest automáticamente [skip ci]"
+            git push
+          fi
