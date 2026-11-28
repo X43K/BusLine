@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "users": [
+    {
+      "username": "admin",
+      "role": "admin",
+      "salt": "-MtgpB1zQf6aCsKxZV2WWA",
+      "hash": "B40u1OZ3-7mxaT_FHLV9OsFWDsz0OmEWSo6ep1-4Ijo"
+    }
+  ]
+}
