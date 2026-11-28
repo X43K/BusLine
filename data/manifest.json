@@ -1,7 +1,28 @@
 {
   "version": 1,
-  "updated": "2026-11-28T17:30:25Z",
+  "updated": "2026-11-28T18:27:02Z",
   "lines": [
+    {
+      "id": "1",
+      "name": "Línea 1",
+      "folder": "data/lines/1",
+      "routes": [
+        {
+          "id": "1-ida",
+          "name": "L1 Hospital Clinico → Poligono",
+          "file": "L1_Hospital_Clinico_-_Poligono.kml",
+          "version": 1,
+          "sha256": "3cd205ce9495283ec80ad86a561c26cf7b09ab2ce8e0ad49c9af674d6f91b6dd"
+        },
+        {
+          "id": "1-vuelta",
+          "name": "L1 Poligono → Hospital Clinico",
+          "file": "L1_Poligono_-_Hospital_Clinico.kml",
+          "version": 1,
+          "sha256": "a5764970248018a55a68dabf56bea1d9954f7ff629c94438750aee3736bd0421"
+        }
+      ]
+    },
     {
       "id": "1A",
       "name": "Línea 1A",
